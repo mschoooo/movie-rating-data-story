@@ -6,7 +6,7 @@
 
 :root {
   --bg: #ffffff;
-  --surface: #f5f5f5;
+  --surface: #f7f7f7;
   --frame: #ebebeb;
   --ink: #111111;
   --ink-2: #333333;
@@ -82,8 +82,9 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   min-height: 26px;
+  flex-shrink: 0;
 }
 
 .eyebrow {
@@ -108,17 +109,18 @@ button {
 }
 
 .slide h1 {
-  font-size: 54px;
+  font-size: 52px;
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.025em;
   color: var(--ink);
+  flex-shrink: 0;
 }
 
 .head-rule {
   height: 1px;
   background: var(--border);
-  margin: 22px 0 32px;
+  margin: 20px 0 30px;
   flex-shrink: 0;
 }
 
@@ -131,7 +133,7 @@ button {
 }
 
 .slide-footer {
-  margin-top: 20px;
+  margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--border-light);
   font-size: 17px;
@@ -164,7 +166,7 @@ button {
 }
 
 .cover-subtitle {
-  font-size: 42px;
+  font-size: 40px;
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: -0.02em;
@@ -206,15 +208,15 @@ button {
 }
 
 .slide h1.statement-title {
-  font-size: 68px;
+  font-size: 66px;
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.26;
   letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .slide h1.statement-kpi {
-  font-size: 120px;
+  font-size: 124px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -226,28 +228,30 @@ button {
   width: 100%;
   height: 2px;
   background: var(--ink);
-  margin: 44px 0 32px;
+  margin: 40px 0 28px;
 }
 
 .statement-sub {
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 500;
   color: var(--ink-2);
   line-height: 1.45;
 }
 
 .statement-note {
-  font-size: 22px;
+  font-size: 21px;
   color: var(--muted);
   margin-top: 14px;
+  line-height: 1.5;
 }
 
 /* Simple alignment grids */
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 64px;
+  gap: 56px;
   align-items: start;
+  width: 100%;
 }
 
 .grid-3 {
@@ -255,25 +259,24 @@ button {
   grid-template-columns: repeat(3, 1fr);
   gap: 48px;
   align-items: start;
+  width: 100%;
 }
 
 .grid-chart-side {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
   gap: 56px;
-  align-items: center;
+  align-items: start;
   width: 100%;
+}
+
+.grid-chart-side.vcenter {
+  align-items: center;
 }
 
 .col-rule {
   border-left: 1px solid var(--border);
-  padding-left: 48px;
-}
-
-.row {
-  display: flex;
-  align-items: baseline;
-  gap: 28px;
+  padding-left: 44px;
 }
 
 .between {
@@ -286,13 +289,13 @@ button {
 .rule {
   height: 1px;
   background: var(--border);
-  margin: 28px 0;
+  margin: 24px 0;
 }
 
 .rule-strong {
   height: 2px;
   background: var(--ink);
-  margin: 28px 0;
+  margin: 24px 0;
 }
 
 /* Typography */
@@ -301,35 +304,35 @@ button {
 }
 
 .label {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--muted);
 }
 
 .sub {
-  font-size: 25px;
-  line-height: 1.45;
+  font-size: 23px;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
 .caption,
 .chart-caption {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.45;
   color: var(--muted);
   margin-top: 12px;
 }
 
 .lead {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.38;
   color: var(--ink);
 }
 
 .medium {
-  font-size: 28px;
-  line-height: 1.45;
+  font-size: 25px;
+  line-height: 1.48;
   color: var(--ink);
 }
 
@@ -351,7 +354,7 @@ button {
 }
 
 .kpi-md {
-  font-size: 76px;
+  font-size: 68px;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -359,16 +362,53 @@ button {
   color: var(--ink);
 }
 
+/* Structured cards & tags */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.tag {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+  padding: 7px 14px;
+}
+
+.callout-box {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 20px 24px;
+}
+
+.callout-box.strong-border {
+  border-color: var(--ink);
+  background: var(--bg);
+}
+
+.placeholder-box {
+  border: 1px dashed #888888;
+  background: var(--surface);
+  padding: 16px 20px;
+  font-size: 19px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 /* Data & chart layout */
 .chart-stage {
   width: 100%;
-  height: 550px;
+  height: 540px;
   display: flex;
   align-items: center;
 }
 
 .chart-stage.compact {
-  height: 480px;
+  height: 460px;
 }
 
 .two-chart {
@@ -385,22 +425,26 @@ button {
 }
 
 .chart-label {
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--ink);
   margin-bottom: 6px;
 }
 
 .chart-sub {
-  font-size: 19px;
+  font-size: 18px;
   color: var(--muted);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-variant-numeric: tabular-nums;
 }
 
 .two-chart .viz {
   width: 100%;
-  height: 460px;
+  height: 440px;
+}
+
+.two-chart.short .viz {
+  height: 310px;
 }
 
 .viz {
@@ -411,26 +455,19 @@ button {
   font-family: Pretendard, SUIT, 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif;
 }
 
-.chart-annotation {
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-top: 16px;
-}
-
 .chart-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 12px 36px;
+  gap: 10px 36px;
   padding-top: 16px;
   margin-top: 14px;
   border-top: 1px solid var(--border-light);
-  font-size: 22px;
+  font-size: 21px;
 }
 
 .chart-strip b {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--ink);
   margin-right: 8px;
@@ -443,28 +480,28 @@ button {
 .case-bars {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 56px;
-  margin-top: 18px;
+  gap: 48px;
+  margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--border-light);
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .case-bars > div {
   display: grid;
-  grid-template-columns: 220px 1fr 84px;
-  gap: 20px;
+  grid-template-columns: 200px 1fr 78px;
+  gap: 18px;
   align-items: center;
 }
 
 .case-bars b {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-/* Simple horizontal bar */
+/* Horizontal bars */
 .bar {
   height: 16px;
   background: var(--fill-light);
@@ -508,15 +545,15 @@ button {
 
 .metric-row {
   display: grid;
-  grid-template-columns: 260px 1fr 180px;
-  gap: 28px;
+  grid-template-columns: 220px 1fr 140px;
+  gap: 24px;
   align-items: center;
-  padding: 18px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--border-light);
 }
 
 .metric-row strong {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -534,7 +571,7 @@ button {
 }
 
 .vbaseline {
-  stroke: #767676;
+  stroke: #666666;
   stroke-width: 2;
   stroke-dasharray: 8 6;
 }
@@ -556,11 +593,28 @@ button {
   stroke-linecap: round;
 }
 
+.vline-mid {
+  fill: none;
+  stroke: #555555;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
 .vline-dotted {
   fill: none;
   stroke: #888888;
   stroke-width: 3;
-  stroke-dasharray: 4 7;
+  stroke-dasharray: 3 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.vline-pale {
+  fill: none;
+  stroke: #a0a0a0;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -579,6 +633,10 @@ button {
   fill: #cccccc;
 }
 
+.vbar.mid {
+  fill: #666666;
+}
+
 .vhist,
 .vhist.focus {
   fill: #111111;
@@ -591,7 +649,7 @@ button {
 .vpoint {
   fill: #ffffff;
   stroke: #111111;
-  stroke-width: 3;
+  stroke-width: 2.8;
 }
 
 .vpoint.solid {
@@ -603,7 +661,13 @@ button {
 .vpoint.focus {
   fill: #111111;
   stroke: #111111;
-  stroke-width: 3;
+  stroke-width: 2.8;
+}
+
+.vpoint.gray {
+  fill: #ffffff;
+  stroke: #777777;
+  stroke-width: 2.5;
 }
 
 .vbubble.focus {
@@ -636,13 +700,13 @@ button {
 .vtext {
   fill: #111111;
   stroke: none;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
 }
 
 .vtext.axis {
   fill: #555555;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 500;
 }
 
@@ -654,7 +718,7 @@ button {
 
 .vtext.value {
   fill: #111111;
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
 }
 
@@ -666,20 +730,24 @@ button {
 
 .vtext.annotation {
   fill: #111111;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 700;
 }
 
 .vtext.legend-muted {
-  fill: #555555;
-  font-size: 22px;
+  fill: #444444;
+  font-size: 19px;
   font-weight: 600;
 }
 
 .vtext.point-label {
   fill: #111111;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
 
 .vtext.on-dark {
@@ -698,7 +766,7 @@ button {
 .matrix {
   width: 100%;
   border-collapse: collapse;
-  font-size: 24px;
+  font-size: 22px;
   border-top: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
 }
@@ -706,48 +774,69 @@ button {
 .matrix th,
 .matrix td {
   border-bottom: 1px solid var(--border-light);
-  padding: 18px 16px;
+  padding: 15px 14px;
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
 
 .matrix th {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--ink);
   border-bottom: 1px solid var(--ink);
   background: var(--surface);
 }
 
+.matrix.compact {
+  font-size: 18px;
+}
+
+.matrix.compact th {
+  font-size: 16px;
+  padding: 10px 12px;
+}
+
+.matrix.compact td {
+  padding: 10px 12px;
+}
+
+.matrix tr.highlight td {
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.matrix .num-col {
+  text-align: right;
+}
+
 .matrix .yes {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--ink);
 }
 
 .matrix .pending {
-  font-size: 21px;
+  font-size: 19px;
   color: var(--muted);
 }
 
 .step-list {
   display: flex;
   flex-direction: column;
-  gap: 0;
   border-top: 1px solid var(--border);
 }
 
 .step {
   display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 24px;
+  grid-template-columns: 64px 1fr;
+  gap: 18px;
   align-items: baseline;
-  padding: 28px 0;
+  padding: 20px 0;
   border-bottom: 1px solid var(--border-light);
 }
 
 .step .num {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -755,16 +844,16 @@ button {
 
 .step strong {
   display: block;
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 700;
   color: var(--ink);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .step p {
-  font-size: 24px;
+  font-size: 20px;
   color: var(--ink-2);
-  line-height: 1.45;
+  line-height: 1.48;
 }
 
 .check-list {
@@ -775,16 +864,17 @@ button {
 
 .check-item {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 48px 1fr;
   align-items: baseline;
-  padding: 22px 0;
+  padding: 16px 0;
   border-bottom: 1px solid var(--border-light);
-  font-size: 26px;
-  line-height: 1.4;
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--ink-2);
 }
 
 .check-item span:first-child {
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -794,7 +884,7 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 64px;
-  padding: 20px 0 36px;
+  padding: 16px 0 36px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -805,7 +895,7 @@ button {
 }
 
 .time-card strong {
-  font-size: 112px;
+  font-size: 108px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.04em;
@@ -814,7 +904,7 @@ button {
 
 .time-card em {
   font-style: normal;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -833,19 +923,19 @@ button {
 .legend-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  font-size: 24px;
+  gap: 14px;
+  font-size: 22px;
   color: var(--ink);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .legend-swatch {
-  width: 44px;
+  width: 40px;
   height: 0;
   border-top: 4px solid #111111;
   display: inline-block;
@@ -858,6 +948,37 @@ button {
 
 .legend-swatch.dotted {
   border-top: 3.5px dotted #888888;
+}
+
+.legend-swatch.pale {
+  border-top: 3px solid #a0a0a0;
+}
+
+/* Flow diagram strip (Slide 25) */
+.flow-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.flow-step {
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+  background: var(--surface);
+}
+
+.flow-step b {
+  display: block;
+  font-size: 17px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.flow-step p {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 /* Minimal monochrome UI controls */
@@ -931,14 +1052,14 @@ button {
 }
 
 #overviewPanel button {
-  min-height: 110px;
+  min-height: 108px;
   text-align: left;
   border: 1px solid #cccccc;
   background: #ffffff;
   padding: 14px;
   color: #111111;
-  font-size: 16px;
-  line-height: 1.35;
+  font-size: 15px;
+  line-height: 1.38;
 }
 
 #overviewPanel button:hover {
@@ -950,7 +1071,7 @@ button {
   display: block;
   font-size: 13px;
   color: #666666;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -966,7 +1087,7 @@ button {
 }
 
 #notesPanel h2 {
-  font-size: 22px;
+  font-size: 21px;
   margin: 0 0 18px;
 }
 

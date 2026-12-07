@@ -45,7 +45,9 @@ def make_practice(k):
     return pd.concat(parts, ignore_index=True).movie_n.to_numpy(dtype=int)
 
 random_n = make_practice(1)
+strat5_n = make_practice(5)
 stratified_n = make_practice(10)
+strat20_n = make_practice(20)
 edges = list(range(250, 3301, 150))
 if edges[-1] < 3220:
     edges.append(3300)
@@ -53,6 +55,25 @@ if edges[-1] < 3220:
 def hist(values):
     counts, _ = np.histogram(values, bins=edges)
     return counts.astype(int).tolist()
+
+# Genre-level Like rates across all ratings with matched movie metadata.
+m_like_agg = ratings.groupby("movie", observed=True).like.agg(["sum", "count"])
+genre_acc = {}
+for mid, info in movies.items():
+    if mid not in m_like_agg.index:
+        continue
+    s_val = int(m_like_agg.loc[mid, "sum"])
+    c_val = int(m_like_agg.loc[mid, "count"])
+    for g in info.get("genres", []):
+        if g not in genre_acc:
+            genre_acc[g] = [0, 0, 0]
+        genre_acc[g][0] += s_val
+        genre_acc[g][1] += c_val
+        genre_acc[g][2] += 1
+genre_rates = [
+    {"genre": g, "rate": round(v[0] / v[1], 4), "ratings": v[1], "movies": v[2]}
+    for g, v in sorted(genre_acc.items(), key=lambda kv: -(kv[1][0] / kv[1][1]))
+]
 
 # Reanalysis from all available ratings, separate from the team's earlier
 # 200,000-rating exploratory sample and its reported r=0.955.
@@ -104,7 +125,15 @@ out = {
         "stratified10": hist(stratified_n),
         "n": [len(question_n), len(random_n), len(stratified_n)],
         "means": [float(np.mean(question_n)), float(np.mean(random_n)), float(np.mean(stratified_n))],
+        "strata_table": [
+            {"label": "실제 문제지", "count": int(len(question_n)), "mean": round(float(np.mean(question_n)), 1), "median": round(float(np.median(question_n)), 1)},
+            {"label": "무작위 (1구간)", "count": int(len(random_n)), "mean": round(float(np.mean(random_n)), 1), "median": round(float(np.median(random_n)), 1)},
+            {"label": "5개 구간", "count": int(len(strat5_n)), "mean": round(float(np.mean(strat5_n)), 1), "median": round(float(np.median(strat5_n)), 1)},
+            {"label": "10개 구간 (선택)", "count": int(len(stratified_n)), "mean": round(float(np.mean(stratified_n)), 1), "median": round(float(np.median(stratified_n)), 1)},
+            {"label": "20개 구간", "count": int(len(strat20_n)), "mean": round(float(np.mean(strat20_n)), 1), "median": round(float(np.median(strat20_n)), 1)},
+        ],
     },
+    "genres": genre_rates,
     "horror": {
         "user_n": int(len(u_h)),
         "user_correlation": horror_corr,
