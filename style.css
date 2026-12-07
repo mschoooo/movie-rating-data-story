@@ -447,6 +447,48 @@ button {
   height: 310px;
 }
 
+.four-chart {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 24px 44px;
+  width: 100%;
+}
+
+.four-chart .chart-card {
+  border-top: 1px solid var(--border-light);
+  padding-top: 12px;
+}
+
+.four-chart .chart-label {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.four-chart .viz {
+  width: 100%;
+  height: 248px;
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 44px;
+  align-items: end;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.kpi-sm {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
 .viz {
   width: 100%;
   height: 100%;

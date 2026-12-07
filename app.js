@@ -1,5 +1,6 @@
-/* Complete 27-slide monochrome draft presentation aligned 1:1 with (12.08)상세대본2.txt.
-   All appendix datasets and team experiment charts are integrated directly into the main deck. */
+/* Complete 30-slide monochrome draft presentation aligned 1:1 with (12.08)상세대본2.txt.
+   Includes every team visualization from data exploration, peer analysis, practice sampling,
+   model calibration, clue independence, and multi-clue Naive Bayes combination. */
 const slides = [];
 const S = (section, title, body, footer = '', opts = {}) =>
   slides.push({
@@ -33,45 +34,29 @@ S(
   }
 );
 
-// 02 ACT 01 · 01 도입
+// 02 ACT 01 · 도입 (KPI + Fig 1 Rating Distribution in charts.js)
 S(
   'ACT 01 · 도입',
   '885만 개의 평점, 1,000개의 문제',
-  `<div class="grid-2" style="margin-top:44px">
-     <div>
-       <p class="label">학습에 활용할 평점</p>
-       <p class="kpi" style="margin-top:18px">8,854,918</p>
-       <p class="sub" style="margin-top:18px">기존 사용자–영화 평점 기록 전체</p>
-     </div>
-     <div class="col-rule">
-       <p class="label">예측해야 할 문제</p>
-       <p class="kpi" style="margin-top:18px">1,000</p>
-       <p class="sub" style="margin-top:18px">정답이 비어 있는 사용자 × 영화 조합</p>
-     </div>
-   </div>
-   <div class="rule-strong" style="margin-top:64px"></div>
-   <div class="between" style="margin-top:16px">
-     <p class="lead">4점 이상 = Like　/　4점 미만 = Dislike</p>
-     <p class="sub muted">한 사람의 평가를 예측할 수 있는 단서 탐색</p>
-   </div>`,
-  '과제 데이터 · 실제 문제지 1,000건 (정답 비공개)',
+  '',
+  '과제 데이터 전체(8,854,918건) · 4.0점 이상 Like(49.2%) / 4.0점 미만 Dislike(50.8%) · 실제 문제지 1,000건 정답 비공개',
   {
-    notes: '약 885만 건의 평점 데이터와 정답이 비어 있는 1,000개 문제가 주어졌습니다. 4점 이상을 Like, 4점 미만을 Dislike로 정의합니다.'
+    notes: '약 885만 건의 평점 분포를 보면 4.0점 이상(Like)이 약 49.2%, 4.0점 미만(Dislike)이 약 50.8%입니다. 정답이 비어 있는 1,000개 문제를 예측합니다.'
   }
 );
 
-// 03 ACT 01 · 02 첫 번째 가설 (chart in charts.js)
+// 03 ACT 01 · 첫 번째 가설 (Fig 5 Genre + Fig 6 Decade in charts.js)
 S(
   'ACT 01 · 첫 번째 가설',
   '영화에 답이 있지 않을까?',
   '',
-  '원자료 전체 집계(movie/data_rating.csv + data_movie.json) · 장르별 실제 Like 비율 비교',
+  '원자료 전체 집계(movie/data_rating.csv + data_movie.json) · 장르 및 개봉 연대별 실제 Like 비율 차이',
   {
-    notes: '장르·배우·감독·개봉 연도 등 영화 정보에 먼저 주목했습니다. 실제로 장르별 Like 비율에는 차이가 나타났습니다.'
+    notes: '장르·배우·감독·개봉 연도 등 영화 정보에 먼저 주목했습니다. 실제로 장르별·개봉 연대별 Like 비율에는 뚜렷한 차이가 나타났습니다.'
   }
 );
 
-// 04 ACT 01 · 03 첫 번째 발견 ① (chart in charts.js)
+// 04 ACT 01 · 첫 번째 발견 ① (A vs B in charts.js)
 S(
   'ACT 01 · 첫 번째 발견',
   '장르를 좋아하는 걸까, 점수를 후하게 주는 걸까?',
@@ -82,29 +67,40 @@ S(
   }
 );
 
-// 05 ACT 01 · 03 첫 번째 발견 ② (charts in charts.js)
+// 05 ACT 01 · 첫 번째 발견 ② (Correlation r ≈ 0.9 & Naive Bayes independence violation in charts.js)
 S(
   'ACT 01 · 첫 번째 발견',
-  '평소 성향을 빼면 차이가 남을까?',
+  '왜 콘텐츠 기반 단서를 나이브 베이즈에 못 썼을까?',
   '',
-  '원자료 전체 재집계(공포 5편 이상 사용자 52,010명) · 초기 20만 표본(r=0.955 / 평균 차이 0.000)과 분석 단위가 다름',
+  '좌: 원자료 전체 공포 장르 재집계(52,010명) · 우: 팀 초기 탐색(20만 표본 · 5편 이상 평가 기준) 영화 정보 8항목과 평소 성향의 상관계수',
   {
-    notes: '실제 데이터에서도 장르 Like 비율과 평소 Like 비율의 상관계수가 매우 높았고(초기 20만 표본 0.955), 평소 성향을 뺀 값은 Like와 Dislike를 뚜렷하게 구분하지 못했습니다.'
+    notes: '장르·언어·국가·상영시간·개봉연대의 Like 비율이 사용자 평소 Like 비율과 상관계수 r=0.88~0.96으로 사실상 같은 정보를 담고 있습니다. 나이브 베이즈의 조건부 독립 가정이 깨져 같은 정보를 두 번 세게 됩니다.'
   }
 );
 
-// 06 ACT 01 · 03 첫 번째 발견 ③ (chart + table in charts.js)
+// 06 ACT 01 · 첫 번째 발견 ③ (Fig U8 4-panel separation in charts.js)
 S(
   'ACT 01 · 첫 번째 발견',
-  '영화 정보 8가지 모두 추가 구분 신호가 없었다',
+  '평소 성향을 빼자 Like·Dislike 구분이 사라졌다',
   '',
-  '팀 초기 탐색(평점 20만 건 무작위 표본 · 항목별 5편 이상 평가 기준 · 정답 평점 제외) · gap = Like 평균 − Dislike 평균',
+  '원자료 20만 건 무작위 표본(seed=0 · 정답 평점 제외) · 영화/사용자 Like 비율은 분리되나 보정 장르 선호는 두 분포가 완전히 겹침',
   {
-    notes: '장르뿐 아니라 개봉 연대, 상영 시간, 제작 국가, 언어, 제작사, 배우, 감독 모두 보정 후 gap이 0에 가까웠고 감독·배우는 커버리지도 매우 낮았습니다.'
+    notes: '영화 Like 비율(gap 0.141)과 사용자 Like 비율(gap 0.145)은 서로 독립(r≈0)이면서 분포가 갈라집니다. 반면 장르 Like에서 평소 성향을 뺀 값은 Like·Dislike가 완전히 겹칩니다(gap≈0).'
   }
 );
 
-// 07 ACT 01 · 04 방향 전환
+// 07 ACT 01 · 첫 번째 발견 ④ (Fig T1 Gap + Fig U7 Extreme ratios in charts.js)
+S(
+  'ACT 01 · 첫 번째 발견',
+  '영화 속성 8항목의 gap은 0, 소수 평가는 극단값으로 왜곡',
+  '',
+  '좌: 팀 초기 탐색(20만 표본 · 감독 0.7% / 배우 3% 커버리지) · 우: 장르별 평가 편수 부족 시 Like 비율이 0 또는 1로 치우치는 비율',
+  {
+    notes: '영화 정보 8항목 모두 보정 후 gap이 0.000이었고 감독·배우는 5편 이상 평가 사례가 0.7%·3%에 불과했습니다. 또한 평가 편수가 적으면 비율이 0이나 1로 극단화됩니다.'
+  }
+);
+
+// 08 ACT 01 · 방향 전환
 S(
   'ACT 01 · 방향 전환',
   '영화에서, 사람으로.',
@@ -119,7 +115,7 @@ S(
   }
 );
 
-// 08 ACT 01 · 05 두 번째 질문 (chart in charts.js)
+// 09 ACT 01 · 두 번째 질문 (A/B/C in charts.js)
 S(
   'ACT 01 · 두 번째 질문',
   '취향이 비슷하다는 것은 무엇일까?',
@@ -130,7 +126,18 @@ S(
   }
 );
 
-// 09 ACT 01 · 06 두 번째 발견 (chart in charts.js)
+// 10 ACT 01 · 협업 필터링 가능성 점검 (image1 Common Movies + image3 Remaining Peers in charts.js)
+S(
+  'ACT 01 · 협업 필터링 가능성 점검',
+  '공통 영화는 충분한가, 기준선을 높이면 몇 명이 남는가?',
+  '',
+  '좌: 문제지 1,000건 전체 재집계(평균 28.2편 · 중앙값 27.0편) · 우: 팀 유사 사용자 검토(r ≥ 0.7은 남는 인원이 1~4명으로 정확도 하락)',
+  {
+    notes: '문제지 사용자와 영화 평가자는 평균 28편, 중앙값 27편의 영화를 공통으로 평가해 협업 필터링이 충분히 작동합니다. 다만 r 기준선만 높이면 남는 인원이 급감해 가중치 순 줄 세우기 방식을 채택했습니다.'
+  }
+);
+
+// 11 ACT 01 · 두 번째 발견 (image2 common x r in charts.js)
 S(
   'ACT 01 · 두 번째 발견',
   '상관계수는 얼마나 믿을 만할까?',
@@ -141,7 +148,7 @@ S(
   }
 );
 
-// 10 ACT 01 · 07 유사 사용자 기준 (chart in charts.js)
+// 12 ACT 01 · 유사 사용자 기준 (image5 r curve in charts.js)
 S(
   'ACT 01 · 유사 사용자 기준',
   '상관계수 0.25 이상, 음수 상관은 제외',
@@ -152,7 +159,7 @@ S(
   }
 );
 
-// 11 ACT 01 · 08 신뢰도 가중치 (charts in charts.js)
+// 13 ACT 01 · 신뢰도 가중치 (image4 + weight function in charts.js)
 S(
   'ACT 01 · 신뢰도 가중치',
   '모든 사람의 의견을 똑같이 들어야 할까?',
@@ -163,7 +170,7 @@ S(
   }
 );
 
-// 12 ACT 01 · 09~10 인원 선정 & 첫 번째 단서 (chart in charts.js)
+// 14 ACT 01 · 첫 번째 단서 (Top 25 + Bubble in charts.js)
 S(
   'ACT 01 · 첫 번째 단서',
   '최대 25명의 의견으로 만든 첫 단서: 취향',
@@ -174,7 +181,7 @@ S(
   }
 );
 
-// 13 ACT 02 · 11 검증 설계 (chart in charts.js)
+// 15 ACT 02 · 검증 설계 (maskMatrix in charts.js)
 S(
   'ACT 02 · 검증 설계',
   '정답을 모르는 문제를 어떻게 검증할까?',
@@ -185,18 +192,18 @@ S(
   }
 );
 
-// 14 ACT 02 · 12 표본 추출 (charts + table in charts.js)
+// 16 ACT 02 · 표본 추출 (Histograms + Strata table in charts.js)
 S(
   'ACT 02 · 표본 추출',
   '실제 시험과 비슷한 연습문제 만들기',
   '',
   '원자료 재집계 · 영화 평가자 수 250~3,250명 150명 간격 비율 정규화 · 실제 1,000건 / 연습문제 각 5,000건 (seed=0)',
   {
-    notes: '무작위 추출은 인기 영화에 편중되어 평균 평가자 수가 1,780.4명이었습니다. 인기도 10개 구간 층화 추출로 평균 1,197.6명(차이 14.7명), 중앙값 998.0명(차이 0.0명)을 맞췄습니다.'
+    notes: '무작위 추출은 인기 영화에 편중되어 평균 평가자 수가 1,780.4명이었습니다. 인기도 10개 구간 층화 추출로 평균 1,197.6명(차이 14.8명), 중앙값 998.0명(차이 0.0명)을 맞췄습니다.'
   }
 );
 
-// 15 ACT 02 · 13 확률 변환 (chart in charts.js)
+// 17 ACT 02 · 확률 변환 (10-decile calibration in charts.js)
 S(
   'ACT 02 · 확률 변환',
   '단서를 예측 확률로 바꾸다',
@@ -207,7 +214,7 @@ S(
   }
 );
 
-// 16 ACT 02 · 14 나이브 베이즈 (chart + table in charts.js)
+// 18 ACT 02 · 나이브 베이즈 (Bayes bar + table in charts.js)
 S(
   'ACT 02 · 나이브 베이즈',
   '과거의 기록으로 새로운 문제 풀기',
@@ -218,7 +225,7 @@ S(
   }
 );
 
-// 17 ACT 02 · 15~16 학습 조건 (charts + summary in charts.js)
+// 19 ACT 02 · 학습 조건 비교 (2-up accuracy + tables in charts.js)
 S(
   'ACT 02 · 학습 조건 비교',
   '얼마나 많은 문제, 얼마나 세밀한 등급?',
@@ -229,7 +236,7 @@ S(
   }
 );
 
-// 18 ACT 02 · 17 연산 효율
+// 20 ACT 02 · 연산 효율
 S(
   'ACT 02 · 연산 효율',
   '정확하기만 하면 좋은 알고리즘일까?',
@@ -272,7 +279,7 @@ S(
   }
 );
 
-// 19 ACT 02 · 18 첫 번째 알고리즘의 성적표
+// 21 ACT 02 · 첫 번째 성적표
 S(
   'ACT 02 · 첫 번째 성적표',
   '67.57%',
@@ -287,7 +294,7 @@ S(
   }
 );
 
-// 20 ACT 03 · 19 알고리즘 개선으로의 전환 (chart in charts.js)
+// 22 ACT 03 · 알고리즘 개선으로의 전환 (A/B recall in charts.js)
 S(
   'ACT 03 · 알고리즘 개선으로의 전환',
   '그런데, 기억하시나요?',
@@ -298,7 +305,18 @@ S(
   }
 );
 
-// 21 ACT 03 · 20 알고리즘 2 (chart + box in charts.js)
+// 23 ACT 03 · 실제 데이터 속 평가 엄격성 차이 (Fig U1 + Fig U2 in charts.js)
+S(
+  'ACT 03 · 개인 평가 기준의 실증',
+  '실제 사용자마다 점수를 주는 엄격성이 크게 다르다',
+  '',
+  '원자료 전체 집계(사용자 89,000+명) · 사용자별 Like 비율이 0~100%로 폭넓게 분포하며, 평가 편수가 많을수록 평균 Like 비율이 하락',
+  {
+    notes: '실제 데이터에서도 사용자별 Like 비율은 중앙 50% 구간이 39.6%~67.8%일 만큼 개인차가 크며, 영화를 많이 평가한 사용자일수록 점수를 더 엄격하게 주는 경향이 뚜렷합니다.'
+  }
+);
+
+// 24 ACT 03 · 알고리즘 2 (Waffle + relative 3-star box in charts.js)
 S(
   'ACT 03 · 알고리즘 2',
   '평가 엄격성의 도입',
@@ -309,7 +327,7 @@ S(
   }
 );
 
-// 22 ACT 03 · 21 알고리즘 3 (chart + table in charts.js)
+// 25 ACT 03 · 알고리즘 3 (Reputation hist + R vs S table in charts.js)
 S(
   'ACT 03 · 알고리즘 3',
   '영화 평판의 도입',
@@ -320,7 +338,7 @@ S(
   }
 );
 
-// 23 ACT 03 · 22 단서 중복 (chart in charts.js)
+// 26 ACT 03 · 단서 중복 검토 (Clue 1 vs Reputation real chart in charts.js)
 S(
   'ACT 03 · 단서 중복 검토',
   '단서가 많을수록 좋은 알고리즘일까?',
@@ -331,7 +349,7 @@ S(
   }
 );
 
-// 24 ACT 03 · 23~24 알고리즘 결합 & 다중 단서 종합 (table + chart in charts.js)
+// 27 ACT 03 · 네 가지 알고리즘과 결합 원리 (4-model matrix + multi-clue bars in charts.js)
 S(
   'ACT 03 · 네 가지 알고리즘과 결합 원리',
   '세 가지 단서, 네 가지 알고리즘의 종합',
@@ -342,7 +360,7 @@ S(
   }
 );
 
-// 25 ACT 03 · 25 네 가지 알고리즘의 성적표 & 문제지 적용
+// 28 ACT 03 · 네 가지 알고리즘의 성적표 & 문제지 적용
 S(
   'ACT 03 · 네 가지 알고리즘의 성적표',
   '동일 조건 비교와 실제 문제지 1,000건 적용',
@@ -416,7 +434,7 @@ S(
   }
 );
 
-// 26 EPILOGUE · 27 우리가 여전히 알 수 없는 것들
+// 29 EPILOGUE · 연구의 한계와 점검 과제
 S(
   'EPILOGUE · 연구의 한계와 점검 과제',
   '우리가 여전히 알 수 없는 것들',
@@ -464,7 +482,7 @@ S(
   }
 );
 
-// 27 EPILOGUE · 28 결론
+// 30 EPILOGUE · 결론
 S(
   'EPILOGUE · 결론',
   '영화가 얼마나 좋은가. 아니, 한 사람이 어떻게 평가할 것인가.',

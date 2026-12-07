@@ -9,39 +9,102 @@ const path = (pts) => 'M' + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)
 const caption = (text) => `<p class="chart-caption">${text}</p>`;
 
 const GENRE_KO = {
-  Western: '서부극 (Western)',
-  Mystery: '미스터리 (Mystery)',
-  Animation: '애니메이션 (Animation)',
-  Crime: '범죄 (Crime)',
-  Action: '액션 (Action)',
-  Drama: '드라마 (Drama)',
-  Horror: '공포 (Horror)',
-  Family: '가족 (Family)',
-  History: '역사 (History)',
-  Foreign: '외국영화 (Foreign)'
+  Western: '서부극',
+  Mystery: '미스터리',
+  Animation: '애니메이션',
+  Crime: '범죄',
+  Action: '액션',
+  Drama: '드라마',
+  Horror: '공포',
+  Family: '가족',
+  History: '역사',
+  Foreign: '외국영화'
 };
 
-function genreChart() {
+// Slide 02: Fig 1 Rating Distribution (0.5 ~ 5.0)
+function ratingDistChart() {
+  const rd = D.rating_dist;
+  const W = 1560, H = 370, Lx = 96, Rx = 1500, Ty = 52, By = 308;
+  const plotW = Rx - Lx, plotH = By - Ty;
+  const stepW = plotW / rd.scores.length, barW = stepW * 0.56;
+  const maxC = 2_900_000;
+  const py = (c) => By - (c / maxC) * plotH;
+  let s = '';
+  [0, 1_000_000, 2_000_000, 2_500_000].forEach((v) => {
+    s += L(Lx, py(v), Rx, py(v), v === 0 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 14, py(v) + 6, `${Math.round(v / 10000)}만`, 'axis', 'text-anchor="end"');
+  });
+  // Vertical split between 3.5 (index 6) and 4.0 (index 7)
+  const splitX = Lx + 7 * stepW;
+  s += L(splitX, Ty - 26, splitX, By, 'vbaseline');
+  s += T(splitX - 16, Ty - 10, '4점 미만 = Dislike (50.8%)', 'axis', 'text-anchor="end"');
+  s += T(splitX + 16, Ty - 10, '4점 이상 = Like (49.2%)', 'annotation');
+
+  rd.scores.forEach((sc, i) => {
+    const cx = Lx + (i + 0.5) * stepW;
+    const c = rd.counts[i];
+    const h = By - py(c);
+    s += R(cx - barW / 2, py(c), barW, h, sc >= 4.0 ? 'vbar focus' : 'vbar secondary');
+    s += T(cx, py(c) - 10, `${(c / 10000).toFixed(0)}만`, 'point-label', 'text-anchor="middle"');
+    s += T(cx, By + 30, sc.toFixed(1), 'axis', 'text-anchor="middle"');
+  });
+  s += T(Rx, By + 56, '평점 구간 (0.5 ~ 5.0점 · 전체 8,854,918건)', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '전체 885만 평점 분포 히스토그램');
+}
+
+// Slide 03 Left: Fig 5 Genre Like Ratio (compact 2-up)
+function genreChartCompact() {
   const picks = ['Western', 'Mystery', 'Animation', 'Crime', 'Action', 'Drama', 'Horror', 'Family', 'History', 'Foreign'];
   const byName = Object.fromEntries((D.genres || []).map((g) => [g.genre, g]));
   const rows = picks.map((k) => byName[k]).filter(Boolean);
-  const W = 940, H = 510, Lx = 228, Rx = 860, Ty = 34, rowH = 44;
+  const W = 800, H = 430, Lx = 126, Rx = 735, Ty = 28, rowH = 36;
   const x = (r) => Lx + (r / 0.65) * (Rx - Lx);
+  const meanX = x(D.rating_dist.like_share);
   let s = '';
   [0, 0.2, 0.4, 0.6].forEach((v) => {
-    s += L(x(v), Ty - 8, x(v), Ty + rows.length * rowH, v === 0 ? 'vaxis' : 'vgrid');
-    s += T(x(v), Ty + rows.length * rowH + 28, `${Math.round(v * 100)}%`, 'axis', 'text-anchor="middle"');
+    s += L(x(v), Ty - 6, x(v), Ty + rows.length * rowH, v === 0 ? 'vaxis' : 'vgrid');
+    s += T(x(v), Ty + rows.length * rowH + 26, `${Math.round(v * 100)}%`, 'axis', 'text-anchor="middle"');
   });
+  s += L(meanX, Ty - 6, meanX, Ty + rows.length * rowH, 'vbaseline');
+  s += T(meanX + 6, Ty - 10, `전체 평균 ${(D.rating_dist.like_share * 100).toFixed(1)}%`, 'axis');
   rows.forEach((d, i) => {
     const y = Ty + i * rowH;
-    const isHighlight = d.genre === 'Horror' || i === 0 || i === rows.length - 1;
-    s += T(Lx - 14, y + 23, GENRE_KO[d.genre] || d.genre, 'axis', 'text-anchor="end"');
-    s += R(Lx, y + 6, x(d.rate) - Lx, 22, isHighlight ? 'vbar focus' : 'vbar secondary');
-    s += T(x(d.rate) + 10, y + 23, `${(d.rate * 100).toFixed(1)}%`, 'point-label');
+    const hl = d.genre === 'Horror' || i === 0 || i === rows.length - 1;
+    s += T(Lx - 12, y + 20, GENRE_KO[d.genre] || d.genre, 'axis', 'text-anchor="end"');
+    s += R(Lx, y + 5, x(d.rate) - Lx, 20, hl ? 'vbar focus' : 'vbar secondary');
+    s += T(x(d.rate) + 8, y + 20, `${(d.rate * 100).toFixed(1)}%`, 'point-label');
   });
   return V(W, H, s, '주요 10개 장르별 실제 Like 비율 수평 막대 차트');
 }
 
+// Slide 03 Right: Fig 6 Release Decade Like Ratio
+function decadeChartCompact() {
+  const rows = D.decades || [];
+  const W = 800, H = 430, Lx = 68, Rx = 768, Ty = 34, By = 368;
+  const plotW = Rx - Lx, plotH = By - Ty;
+  const stepW = plotW / rows.length, barW = stepW * 0.58;
+  const py = (r) => By - (r / 0.7) * plotH;
+  const meanY = py(D.rating_dist.like_share);
+  let s = '';
+  [0, 0.2, 0.4, 0.6].forEach((v) => {
+    s += L(Lx, py(v), Rx, py(v), v === 0 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 12, py(v) + 6, `${Math.round(v * 100)}%`, 'axis', 'text-anchor="end"');
+  });
+  s += L(Lx, meanY, Rx, meanY, 'vbaseline');
+  s += L(Rx - 190, Ty - 10, Rx - 156, Ty - 10, 'vbaseline') + T(Rx, Ty - 4, `전체 평균 ${(D.rating_dist.like_share * 100).toFixed(1)}%`, 'axis', 'text-anchor="end"');
+  rows.forEach((d, i) => {
+    const cx = Lx + (i + 0.5) * stepW;
+    const h = By - py(d.rate);
+    const hl = d.rate >= 0.52 || d.rate <= 0.40;
+    s += R(cx - barW / 2, py(d.rate), barW, h, hl ? 'vbar focus' : 'vbar secondary');
+    s += T(cx, py(d.rate) - 10, `${(d.rate * 100).toFixed(0)}%`, 'point-label', 'text-anchor="middle"');
+    s += T(cx, By + 28, d.decade.replace('s', ''), 'axis', 'text-anchor="middle"');
+  });
+  s += T(Rx, By + 56, '개봉 연대 (1920~2010년대)', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '개봉 연대별 실제 Like 비율 막대 차트');
+}
+
+// Slide 04: A vs B hypothetical comparison
 function groupBars() {
   const rows = [
     ['A', 80, 90, -10],
@@ -67,9 +130,10 @@ function groupBars() {
   return V(W, H, out, '공포영화와 전체 영화 Like 비율 비교 막대 그래프');
 }
 
+// Slide 05 Left: Fig U5 style User Ratio vs Horror Ratio
 function horrorChart() {
   const b = D.horror.bins;
-  const W = 800, H = 430, Lx = 72, Rx = 768, Ty = 30, By = 362;
+  const W = 800, H = 410, Lx = 72, Rx = 768, Ty = 28, By = 342;
   const x = (v) => Lx + v * (Rx - Lx);
   const y = (v) => By - v * (By - Ty);
   let s = '';
@@ -85,70 +149,137 @@ function horrorChart() {
   s += `<path d="${path(q25)} ${q75.reverse().map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')} Z" class="vband"/>`;
   s += `<path d="${path(b.map((d) => [x(d.x), y(d.y)]))}" class="vline"/>`;
   b.forEach((d, i) => {
-    const r = 5 + Math.sqrt(d.n) / 18;
+    const r = 4.5 + Math.sqrt(d.n) / 19;
     s += `<circle cx="${x(d.x).toFixed(1)}" cy="${y(d.y).toFixed(1)}" r="${r.toFixed(1)}" class="vpoint ${i === 5 ? 'focus' : 'solid'}"/>`;
   });
   s += T(Rx, By + 56, '가로: 평소 Like 비율  ·  세로: 공포영화 Like 비율 (중앙값·사분위)', 'axis', 'text-anchor="end"');
   return V(W, H, s, '평소 Like 비율과 공포영화 Like 비율 관계 그래프');
 }
 
-function overlapHist() {
-  const a = D.horror.gap_like;
-  const b = D.horror.gap_dislike;
-  const W = 800, H = 430, Lx = 40, Rx = 772, Ty = 52, By = 362;
+// Slide 05 Right: Correlation r of all 8 content features with User Like Ratio (~0.9 -> breaks Naive Bayes independence!)
+function contentCorrChart() {
+  const rows = [
+    { name: '언어', r: 0.957, hi: true },
+    { name: '장르', r: 0.955, hi: true },
+    { name: '제작 국가', r: 0.937, hi: true },
+    { name: '상영 시간', r: 0.916, hi: true },
+    { name: '개봉 연대', r: 0.884, hi: true },
+    { name: '제작사', r: 0.753, hi: false },
+    { name: '감독 (0.7%)', r: 0.655, hi: false },
+    { name: '배우 (3%)', r: 0.637, hi: false },
+    { name: '영화 Like 비율 (참고)', r: 0.016, hi: false, ref: true }
+  ];
+  const W = 800, H = 410, Lx = 205, Rx = 735, Ty = 28, rowH = 36;
+  const x = (v) => Lx + (v / 1.05) * (Rx - Lx);
+  let s = '';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach((v) => {
+    s += L(x(v), Ty - 6, x(v), Ty + rows.length * rowH, v === 0 ? 'vaxis' : 'vgrid');
+    s += T(x(v), Ty + rows.length * rowH + 26, v.toFixed(2), 'axis', 'text-anchor="middle"');
+  });
+  s += L(x(0.9), Ty - 6, x(0.9), Ty + rows.length * rowH, 'vbaseline');
+  s += T(x(0.9) - 6, Ty - 10, 'r ≈ 0.9 (강한 중복)', 'axis', 'text-anchor="end"');
+  rows.forEach((d, i) => {
+    const y = Ty + i * rowH;
+    if (d.ref) s += L(0, y - 3, Rx + 30, y - 3, 'vgrid');
+    s += T(Lx - 12, y + 20, d.name, d.hi ? 'annotation' : 'axis', 'text-anchor="end"');
+    const w = Math.max(5, x(d.r) - Lx);
+    s += R(Lx, y + 5, w, 20, d.hi ? 'vbar focus' : d.ref ? 'vbar secondary' : 'vbar mid');
+    const label = d.ref ? '−0.031 / +0.016 (독립)' : d.r.toFixed(3);
+    s += T(Lx + w + 8, y + 20, label, d.hi ? 'point-label' : 'axis');
+  });
+  s += T(Rx, Ty + rows.length * rowH + 54, '사용자 전체 Like 비율과의 상관계수 (r)', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '영화 속성 8항목과 사용자 전체 Like 비율의 상관계수 막대 차트');
+}
+
+// Slide 06: Fig U8 4-Panel Dual Histograms (Like vs Dislike)
+function dualHistPanel(panelData, xTicks, xCaption) {
+  const a = panelData.like;
+  const b = panelData.dislike;
+  const W = 790, H = 248, Lx = 34, Rx = 766, Ty = 34, By = 192;
   const plotW = Rx - Lx, plotH = By - Ty;
   const stepW = plotW / a.length, barW = Math.max(4, stepW * 0.44);
-  const max = Math.max(...a.map((v) => v / D.horror.gap_n[0]), ...b.map((v) => v / D.horror.gap_n[1]));
+  const maxV = Math.max(...a, ...b);
   let s = '';
   for (let i = 0; i < a.length; i++) {
     const x = Lx + i * stepW;
-    const ha = (a[i] / D.horror.gap_n[0] / max) * plotH;
-    const hb = (b[i] / D.horror.gap_n[1] / max) * plotH;
-    s += R(x, By - ha, barW, ha, 'vhist secondary');
-    s += R(x + barW, By - hb, barW, hb, 'vhist focus');
+    const ha = (a[i] / maxV) * plotH;
+    const hb = (b[i] / maxV) * plotH;
+    s += R(x, By - hb, barW, hb, 'vhist secondary');
+    s += R(x + barW, By - ha, barW, ha, 'vhist focus');
   }
   s += L(Lx, By, Rx, By, 'vaxis');
-  s += L(Lx + plotW / 2, Ty - 6, Lx + plotW / 2, By, 'vbaseline');
-  [-1, -0.5, 0, 0.5, 1].forEach((v) => {
-    s += T(Lx + ((v + 1) / 2) * plotW, By + 28, v.toFixed(1), 'axis', 'text-anchor="middle"');
+  xTicks.forEach(([pos, lbl]) => {
+    s += T(Lx + pos * plotW, By + 24, lbl, 'axis', 'text-anchor="middle"');
   });
-  s += R(Lx, 12, 18, 18, 'vbar secondary') + T(Lx + 26, 28, '좋아함 (Like)', 'legend-muted');
-  s += R(Lx + 190, 12, 18, 18, 'vbar focus') + T(Lx + 218, 28, '싫어함 (Dislike)', 'legend-muted');
-  s += T(Rx, By + 56, '공포영화 선호 − 평소 Like 비율 (정답 평점 제외)', 'axis', 'text-anchor="end"');
-  return V(W, H, s, '평소 성향 보정 후 Like와 Dislike 분포');
+  s += R(Lx, 6, 16, 16, 'vbar focus') + T(Lx + 22, 20, 'Like', 'legend-muted');
+  s += R(Lx + 88, 6, 16, 16, 'vbar secondary') + T(Lx + 110, 20, 'Dislike', 'legend-muted');
+  s += T(Rx, 20, `평균 차이 gap = ${panelData.gap.toFixed(3)}`, 'annotation', 'text-anchor="end"');
+  s += T(Rx, By + 48, xCaption, 'axis', 'text-anchor="end"');
+  return V(W, H, s, xCaption);
 }
 
+// Slide 07 Left: Fig T1 Gap Comparison
 function contentGapChart() {
   const items = [
     { name: '사용자 Like 비율 (평점)', gap: 0.145, rating: true },
     { name: '영화 Like 비율 (평점)', gap: 0.141, rating: true },
-    { name: '장르 (보정 차이)', gap: 0.000, rating: false },
-    { name: '개봉 연대 (보정 차이)', gap: -0.001, rating: false },
-    { name: '상영 시간 (보정 차이)', gap: 0.000, rating: false },
-    { name: '제작 국가 (보정 차이)', gap: 0.000, rating: false },
-    { name: '언어 (보정 차이)', gap: 0.000, rating: false },
-    { name: '제작사 (보정 차이)', gap: 0.000, rating: false },
-    { name: '배우 주연 3명 (보정 차이)', gap: 0.000, rating: false },
-    { name: '감독 (보정 차이)', gap: 0.000, rating: false }
+    { name: '장르 (98%)', gap: 0.000, rating: false },
+    { name: '개봉 연대 (88%)', gap: -0.001, rating: false },
+    { name: '상영 시간 (98%)', gap: 0.000, rating: false },
+    { name: '제작 국가 (90%)', gap: 0.000, rating: false },
+    { name: '언어 (94%)', gap: 0.000, rating: false },
+    { name: '제작사 (31%)', gap: 0.000, rating: false },
+    { name: '배우 주연 3명 (3%)', gap: 0.000, rating: false },
+    { name: '감독 (0.7%)', gap: 0.000, rating: false }
   ];
-  const W = 790, H = 500, Lx = 248, Rx = 720, Ty = 44, rowH = 42;
+  const W = 790, H = 460, Lx = 228, Rx = 720, Ty = 36, rowH = 38;
   const x = (v) => Lx + (Math.max(0, v) / 0.16) * (Rx - Lx);
   let s = '';
-  s += R(Lx, 6, 18, 18, 'vbar focus') + T(Lx + 26, 22, '평점 기반 단서', 'legend-muted');
-  s += R(Lx + 190, 6, 18, 18, 'vbar secondary') + T(Lx + 218, 22, '영화 속성 8항목 (gap ≈ 0)', 'legend-muted');
+  s += R(Lx, 4, 16, 16, 'vbar focus') + T(Lx + 24, 18, '평점 기반 단서', 'legend-muted');
+  s += R(Lx + 178, 4, 16, 16, 'vbar secondary') + T(Lx + 202, 18, '영화 속성 8항목 (커버리지)', 'legend-muted');
   [0, 0.05, 0.10, 0.15].forEach((v) => {
     s += L(x(v), Ty, x(v), Ty + items.length * rowH, v === 0 ? 'vaxis' : 'vgrid');
     s += T(x(v), Ty + items.length * rowH + 26, v.toFixed(2), 'axis', 'text-anchor="middle"');
   });
   items.forEach((d, i) => {
     const y = Ty + i * rowH;
-    if (i === 2) s += L(0, y - 4, Rx + 50, y - 4, 'vbaseline');
-    s += T(Lx - 14, y + 24, d.name, d.rating ? 'annotation' : 'axis', 'text-anchor="end"');
+    if (i === 2) s += L(0, y - 3, Rx + 50, y - 3, 'vbaseline');
+    s += T(Lx - 12, y + 22, d.name, d.rating ? 'annotation' : 'axis', 'text-anchor="end"');
     const w = d.rating ? x(d.gap) - Lx : 4;
-    s += R(Lx, y + 8, w, 20, d.rating ? 'vbar focus' : 'vbar secondary');
-    s += T(Lx + w + 10, y + 24, d.gap < 0 ? '−0.001' : d.gap.toFixed(3), d.rating ? 'point-label' : 'axis');
+    s += R(Lx, y + 7, w, 18, d.rating ? 'vbar focus' : 'vbar secondary');
+    s += T(Lx + w + 10, y + 22, d.gap < 0 ? '−0.001' : d.gap.toFixed(3), d.rating ? 'point-label' : 'axis');
   });
   return V(W, H, s, '평점 기반 단서와 영화 정보 8항목의 Like·Dislike 평균 차이(gap) 비교');
+}
+
+// Slide 07 Right: Fig U7 Extreme Ratios when Few Ratings
+function extremeRatioChart() {
+  const bars = [
+    ['1편', 100.0],
+    ['2편', 57.2],
+    ['3~4편', 30.4],
+    ['5~9편', 10.8],
+    ['10~19편', 2.4],
+    ['20편+', 0.3]
+  ];
+  const W = 790, H = 460, Lx = 76, Rx = 760, Ty = 44, By = 382;
+  const plotW = Rx - Lx, plotH = By - Ty;
+  const stepW = plotW / bars.length, barW = stepW * 0.54;
+  const py = (v) => By - (v / 108) * plotH;
+  let s = '';
+  [0, 20, 40, 60, 80, 100].forEach((v) => {
+    s += L(Lx, py(v), Rx, py(v), v === 0 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 12, py(v) + 6, `${v}%`, 'axis', 'text-anchor="end"');
+  });
+  bars.forEach(([lbl, v], i) => {
+    const cx = Lx + (i + 0.5) * stepW;
+    const h = Math.max(3, By - py(v));
+    s += R(cx - barW / 2, py(v), barW, h, i < 3 ? 'vbar focus' : 'vbar secondary');
+    s += T(cx, py(v) - 10, `${v.toFixed(v >= 10 ? 0 : 1)}%`, 'point-label', 'text-anchor="middle"');
+    s += T(cx, By + 28, lbl, 'axis', 'text-anchor="middle"');
+  });
+  s += T(Rx, By + 58, '장르 내 평가 영화 편수  ·  세로: Like 비율이 0% 또는 100%인 극단 비중', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '평가 편수가 적을수록 Like 비율이 0 또는 1로 극단화되는 비율');
 }
 
 function monoLineChart(series, labels, min = 1, max = 5) {
@@ -179,7 +310,70 @@ function monoLineChart(series, labels, min = 1, max = 5) {
   return V(W, H, s, '사용자별 영화 평점 패턴 비교 선 그래프');
 }
 
-// Slide 09: Exact data from (12.04)비슷한유저검토.docx image2.png
+// Slide 10 Left: image1.png Common Movies Distribution (2-movie bins 0..60+)
+function commonMoviesHist() {
+  const cm = D.common_movies;
+  const h = cm.hist_0_40p;
+  const W = 800, H = 410, Lx = 76, Rx = 768, Ty = 52, By = 342;
+  const plotW = Rx - Lx, plotH = By - Ty;
+  const stepW = plotW / h.length, barW = Math.max(5, stepW - 3);
+  const maxV = Math.ceil(Math.max(...h) / 10000) * 10000;
+  let s = '';
+  for (let v = 0; v <= maxV; v += Math.max(10000, Math.round(maxV / 3 / 10000) * 10000)) {
+    const y = By - (v / maxV) * plotH;
+    s += L(Lx, y, Rx, y, v === 0 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 12, y + 6, `${Math.round(v / 10000)}만`, 'axis', 'text-anchor="end"');
+  }
+  h.forEach((c, i) => {
+    const bh = (c / maxV) * plotH;
+    s += R(Lx + i * stepW, By - bh, barW, bh, i >= 5 ? 'vhist focus' : 'vhist secondary');
+  });
+  const x10 = Lx + 5 * stepW;
+  s += L(x10, Ty - 16, x10, By, 'vbaseline');
+  s += T(x10 + 10, Ty - 2, `최소 10편 이상 (평균 ${cm.mean}편 · 중앙값 ${cm.median}편)`, 'annotation');
+  [0, 10, 20, 30, 40, 50, 60].forEach((v) => {
+    s += T(Lx + (v / 60) * plotW, By + 28, v === 60 ? '60+' : String(v), 'axis', 'text-anchor="middle"');
+  });
+  s += T(Rx, By + 56, '문제지 사용자–평가자 간 공통 평가 영화 수 (편)', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '문제지 사용자와 영화 평가자 간 공통 평가 영화 수 분포');
+}
+
+// Slide 10 Right: image3.png Remaining Similar People (log scale 1 ~ 1,000)
+function remainingPeersChart() {
+  const ns = [5, 10, 15, 20, 25, 30, 35, 40];
+  const series = [
+    { name: 'r ≥ 0.0', vals: [714, 660, 583, 498, 419, 337, 254, 180], line: 'vline-pale', pt: 'vpoint gray', dy: 5 },
+    { name: 'r ≥ 0.3', vals: [266, 242, 210, 172, 140, 109, 78, 52], line: 'vline-dashed', pt: 'vpoint', dy: 5 },
+    { name: 'r ≥ 0.5', vals: [70, 51, 35, 26, 18, 12, 8, 5], line: 'vline', pt: 'vpoint focus', dy: 5 },
+    { name: 'r ≥ 0.7', vals: [11, 4, 2, 1, null, null, null, null], line: 'vline-dotted', pt: 'vpoint', dy: -12 }
+  ];
+  const W = 800, H = 410, Lx = 76, Rx = 700, Ty = 52, By = 342;
+  const px = (i) => Lx + 24 + (i * (Rx - Lx - 48)) / (ns.length - 1);
+  const py = (v) => By - (Math.log10(v) / 3) * (By - Ty);
+  let s = '';
+  [1, 10, 100, 1000].forEach((v) => {
+    s += L(Lx, py(v), Rx, py(v), v === 1 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 12, py(v) + 6, `${v}명`, 'axis', 'text-anchor="end"');
+  });
+  s += L(Lx, py(25), Rx, py(25), 'vbaseline');
+  s += T(Lx + 8, py(25) - 8, '참고 목표 25명', 'axis');
+  ns.forEach((n, i) => {
+    s += T(px(i), By + 28, `${n}편`, 'axis', 'text-anchor="middle"');
+  });
+  series.forEach((sr) => {
+    const valid = sr.vals.map((v, i) => (v ? [px(i), py(v)] : null)).filter(Boolean);
+    s += `<path d="${path(valid)}" class="${sr.line}"/>`;
+    valid.forEach(([x, y]) => {
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" class="${sr.pt}"/>`;
+    });
+    const last = valid[valid.length - 1];
+    s += T(last[0] + 10, last[1] + sr.dy, sr.name, 'axis');
+  });
+  s += T(Rx, By + 56, '최소 공통 영화 수 (N)  ·  세로: 문제당 남는 유사 사용자 수 (중앙값, 로그 축)', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '최소 공통 영화 수와 상관계수 기준선별 남는 유사 사용자 수');
+}
+
+// Slide 11: image2.png common x r
 function commonByRChart() {
   const labels = ['~−0.5', '−0.5~−0.2', '−0.2~0.2', '0.2~0.5', '0.5~0.8', '0.8~'];
   const series = [
@@ -196,10 +390,8 @@ function commonByRChart() {
     s += L(Lx, py(v), Rx, py(v), v === 50 ? 'vaxis' : 'vgrid');
     s += T(Lx - 14, py(v) + 6, `${v}%`, 'axis', 'text-anchor="end"');
   });
-  // Random baseline 58.7%
   s += L(Lx, py(58.7), Rx, py(58.7), 'vbaseline');
   s += T(Lx + 10, py(58.7) - 10, '무작위 기준 58.7%', 'axis');
-
   labels.forEach((lb, i) => {
     s += T(px(i), By + 32, lb, 'axis', 'text-anchor="middle"');
   });
@@ -216,7 +408,7 @@ function commonByRChart() {
   return V(W, H, s, '공통 영화 수 구간별 상관계수에 따른 판단 일치율');
 }
 
-// Slide 10: Exact 14-point curve from (12.04)비슷한유저검토.docx image5.png
+// Slide 12: image5.png r -> agreement
 function rCurveChart() {
   const ptsData = [
     [-0.80, 55.3], [-0.50, 54.1], [-0.30, 55.4], [-0.10, 56.6],
@@ -228,19 +420,16 @@ function rCurveChart() {
   const px = (r) => Lx + ((r + 0.9) / 1.95) * (Rx - Lx);
   const py = (v) => By - ((v - 53) / 13) * (By - Ty);
   let s = '';
-  // Shade negative r region subtly
   s += R(Lx, Ty, px(0) - Lx, By - Ty, 'vband');
   [54, 56, 58, 60, 62, 64, 66].forEach((v) => {
     s += L(Lx, py(v), Rx, py(v), v === 54 ? 'vaxis' : 'vgrid');
     s += T(Lx - 14, py(v) + 6, `${v}%`, 'axis', 'text-anchor="end"');
   });
-  // Baselines
   s += L(Lx, py(58.7), Rx, py(58.7), 'vbaseline');
   s += T(Rx, py(58.7) + 22, '무작위 기준 58.7%', 'axis', 'text-anchor="end"');
   s += L(px(0.25), Ty, px(0.25), By, 'vbaseline');
   s += T(px(0.25) + 10, Ty + 22, '선정 기준 r ≥ 0.25', 'annotation');
   s += T(Lx + 14, Ty + 22, '음수 상관 (제외)', 'axis');
-
   [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1.0].forEach((r) => {
     s += T(px(r), By + 32, r.toFixed(2), 'axis', 'text-anchor="middle"');
   });
@@ -255,7 +444,7 @@ function rCurveChart() {
   return V(W, H, s, '상관계수 구간별 판단 일치율 곡선');
 }
 
-// Slide 11 Left: Exact 8-bin curve from (12.04)비슷한유저검토.docx image4.png
+// Slide 13 Left: image4.png common movies -> agreement
 function commonTrustChart() {
   const labels = ['3~5', '6~10', '11~15', '16~20', '21~25', '26~30', '31~40', '41~90'];
   const r05 = [58.6, 60.0, 60.6, 61.0, 62.8, 63.5, 64.0, 65.7];
@@ -390,7 +579,6 @@ function popHistShort(mode) {
   return V(W, H, s, '실제 문제지와 연습문제의 영화 평가자 수 분포 비교');
 }
 
-// Slide 15: Real 10-decile Like probability from (12.06)연습문제 횟수 및 비율.docx (20,000 practice set)
 function decileCalibrationChart() {
   const bins = [
     ['1등급', '~0.038', 12.8],
@@ -469,6 +657,60 @@ function accuracyChart(values, labels, highlight) {
   return V(W, H, s, '실험 설정별 내부 검증 정확도');
 }
 
+// Slide 23 Left: Fig U1 User Like Ratio Distribution
+function userLikeHistChart() {
+  const u = D.user_like_hist;
+  const W = 800, H = 410, Lx = 68, Rx = 768, Ty = 52, By = 342;
+  const plotW = Rx - Lx, plotH = By - Ty;
+  const stepW = plotW / u.counts.length, barW = stepW - 5;
+  const maxC = Math.max(...u.counts);
+  let s = '';
+  [0, 3000, 6000, 9000].forEach((v) => {
+    const y = By - (v / maxC) * plotH;
+    s += L(Lx, y, Rx, y, v === 0 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 12, y + 6, `${Math.round(v / 1000)}천`, 'axis', 'text-anchor="end"');
+  });
+  // IQR shade (q25 ~ q75)
+  const xq25 = Lx + u.q25 * plotW, xq75 = Lx + u.q75 * plotW, xmed = Lx + u.median * plotW;
+  s += R(xq25, Ty - 10, xq75 - xq25, By - Ty + 10, 'vband');
+  u.counts.forEach((c, i) => {
+    const h = (c / maxC) * plotH;
+    const mid = (i + 0.5) / u.counts.length;
+    s += R(Lx + i * stepW, By - h, barW, h, mid >= u.q25 && mid <= u.q75 ? 'vhist focus' : 'vhist secondary');
+  });
+  s += L(Lx, By, Rx, By, 'vaxis');
+  s += L(xmed, Ty - 18, xmed, By, 'vbaseline');
+  s += T(xmed, Ty - 26, `중앙 50% 구간: ${(u.q25 * 100).toFixed(1)}% ~ ${(u.q75 * 100).toFixed(1)}%`, 'annotation', 'text-anchor="middle"');
+  [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach((v) => {
+    s += T(Lx + v * plotW, By + 28, `${Math.round(v * 100)}%`, 'axis', 'text-anchor="middle"');
+  });
+  s += T(Rx, By + 56, `사용자별 Like 비율 (전체 ${u.user_n.toLocaleString()}명)`, 'axis', 'text-anchor="end"');
+  return V(W, H, s, '전체 사용자의 Like 비율 분포');
+}
+
+// Slide 23 Right: Fig U2 Like Ratio by Number of Ratings
+function userCountLikeChart() {
+  const rows = D.user_count_like;
+  const W = 800, H = 410, Lx = 68, Rx = 768, Ty = 52, By = 342;
+  const plotW = Rx - Lx, plotH = By - Ty;
+  const stepW = plotW / rows.length, barW = stepW * 0.54;
+  const py = (r) => By - (r / 0.68) * plotH;
+  let s = '';
+  [0, 0.2, 0.4, 0.6].forEach((v) => {
+    s += L(Lx, py(v), Rx, py(v), v === 0 ? 'vaxis' : 'vgrid');
+    s += T(Lx - 12, py(v) + 6, `${Math.round(v * 100)}%`, 'axis', 'text-anchor="end"');
+  });
+  rows.forEach((d, i) => {
+    const cx = Lx + (i + 0.5) * stepW;
+    const h = By - py(d.rate);
+    s += R(cx - barW / 2, py(d.rate), barW, h, i === 0 || i === rows.length - 1 ? 'vbar focus' : 'vbar secondary');
+    s += T(cx, py(d.rate) - 10, `${(d.rate * 100).toFixed(1)}%`, 'point-label', 'text-anchor="middle"');
+    s += T(cx, By + 28, `${d.label}편`, 'axis', 'text-anchor="middle"');
+  });
+  s += T(Rx, By + 56, '사용자당 평가 편수 구간  ·  세로: 평균 Like 비율', 'axis', 'text-anchor="end"');
+  return V(W, H, s, '평가 편수 구간별 평균 Like 비율 하락 추이');
+}
+
 function waffle() {
   const W = 900, H = 460;
   let s = '';
@@ -504,7 +746,6 @@ function reputationHistCompact() {
   return V(W, H, s, '평가자 80명 이상 영화 2,689편의 전체 Like 비율 분포');
 }
 
-// Slide 23: Exact data extracted from 시각화 모음/알고리즘1과 3의 상관계수 시각화.png
 function clueReputationCorrChart() {
   const labels = ['0~0.2', '0.2~0.4', '0.4~0.6', '0.6~0.8', '0.8~1.0'];
   const liked = [0.231, 0.375, 0.516, 0.617, 0.698];
@@ -518,10 +759,8 @@ function clueReputationCorrChart() {
     s += L(Lx, py(v), Rx, py(v), v === 0.2 ? 'vaxis' : 'vgrid');
     s += T(Lx - 14, py(v) + 6, v.toFixed(1), 'axis', 'text-anchor="end"');
   });
-  // Flat independence reference (overall mean 0.396)
   s += L(Lx, py(overallMean), Rx, py(overallMean), 'vbaseline');
   s += T(Rx, py(overallMean) - 10, `전체 평균 ${overallMean.toFixed(3)} (독립 시 수평선)`, 'axis', 'text-anchor="end"');
-
   labels.forEach((lb, i) => {
     s += T(px(i), By + 32, lb, 'axis', 'text-anchor="middle"');
   });
@@ -535,15 +774,12 @@ function clueReputationCorrChart() {
   });
   s += T(px(0), py(0.231) - 16, '0.23', 'point-label', 'text-anchor="middle"');
   s += T(px(4), py(0.708) - 16, '0.70~0.71', 'point-label', 'text-anchor="middle"');
-
-  // Top legend
   s += L(Lx, 18, Lx + 34, 18, 'vline') + T(Lx + 44, 24, '실제 Like 집단', 'legend-muted');
   s += L(Lx + 220, 18, Lx + 254, 18, 'vline-dashed') + T(Lx + 264, 24, '실제 Dislike 집단', 'legend-muted');
   s += T((Lx + Rx) / 2, By + 68, '취향 단서 (유사 사용자 가중 Like 비율) 구간  →  세로: 평균 영화 평판', 'axis', 'text-anchor="middle"');
   return V(W, H, s, '취향 단서 구간별 평균 영화 평판 추이 (조건부 독립성 검증)');
 }
 
-// Slide 24 Right: Multi-clue Naive Bayes probability progression from 상세대본2 (80% -> 62% -> 80%)
 function multiClueBars() {
   const steps = [
     { step: '① 취향 단서만 적용', sub: '유사 사용자 높은 선호', pct: 80, cls: 'vbar focus' },
@@ -552,11 +788,9 @@ function multiClueBars() {
   ];
   const W = 760, H = 370, Lx = 12, maxW = 590;
   let s = '';
-  // 50% decision threshold line
   const tx = Lx + maxW * 0.5;
   s += L(tx, 46, tx, 332, 'vbaseline');
   s += T(tx, 356, 'Like 판정 기준 50%', 'axis', 'text-anchor="middle"');
-
   steps.forEach((d, i) => {
     const y = 34 + i * 108;
     s += T(Lx, y, d.step, 'annotation') + T(Lx + 240, y, d.sub, 'axis', 'style="paint-order:stroke;stroke:#ffffff;stroke-width:7px;stroke-linejoin:round"');
@@ -564,39 +798,52 @@ function multiClueBars() {
     s += R(Lx, y + 14, (maxW * d.pct) / 100, 38, d.cls);
     s += T(Lx + (maxW * d.pct) / 100 + 16, y + 42, `${d.pct}%`, 'value');
   });
-  return V(W, H, s, '단서 추가에 따른 Like 예측 확률 변화 (80%에서 62%로 하락 후 80%로 회복)');
+  return V(W, H, s, '단서 추가에 따른 Like 예측 확률 변화');
 }
 
 function populateCharts() {
-  // 03 First Hypothesis: Genre Like Rates
-  slides[2].body = `<div class="grid-chart-side vcenter">
+  // 02 Problem Definition + Fig 1 Rating Distribution
+  slides[1].body = `<div class="kpi-strip">
       <div>
-        <p class="chart-label" style="margin-bottom:10px">주요 장르별 실제 Like 비율 (전체 885만 평점)</p>
-        ${genreChart()}
+        <p class="label">학습에 활용할 평점</p>
+        <p class="kpi-sm" style="margin-top:8px">8,854,918</p>
       </div>
       <div class="col-rule">
-        <p class="label">제공된 영화 정보 8가지</p>
-        <div class="tag-list">
-          <span class="tag">장르</span>
-          <span class="tag">배우</span>
-          <span class="tag">감독</span>
-          <span class="tag">개봉 연도</span>
-          <span class="tag">상영 시간</span>
-          <span class="tag">제작 국가</span>
-          <span class="tag">언어</span>
-          <span class="tag">제작사</span>
-        </div>
-        <div class="rule"></div>
-        <p class="lead">실제로 장르별 Like 비율에는<br>뚜렷한 차이가 나타났습니다.</p>
-        <p class="sub" style="margin-top:16px">서부극(54.6%)부터 외국영화(38.0%)까지 최대 16.6%p 차이.<br>“공포영화를 좋아하는 사람이라면 다른 공포영화도 좋아하지 않을까?”</p>
+        <p class="label">예측해야 할 문제</p>
+        <p class="kpi-sm" style="margin-top:8px">1,000</p>
       </div>
+      <div class="col-rule">
+        <p class="label">분류 기준</p>
+        <p class="lead" style="margin-top:12px">4점 이상 = Like / 미만 = Dislike</p>
+        <p class="caption" style="margin-top:6px">전체 평점의 49.2%가 Like, 50.8%가 Dislike</p>
+      </div>
+    </div>
+    <p class="chart-label" style="margin-bottom:6px">전체 평점 분포 (0.5점 ~ 5.0점)</p>
+    <div style="width:100%;height:370px">${ratingDistChart()}</div>`;
+
+  // 03 First Hypothesis: Fig 5 Genre + Fig 6 Release Decade
+  slides[2].body = `<div class="two-chart">
+      <div class="chart-card">
+        <p class="chart-label">주요 장르별 실제 Like 비율</p>
+        <p class="chart-sub">서부극 54.6% ~ 외국영화 38.0% (최대 16.6%p 차이)</p>
+        ${genreChartCompact()}
+      </div>
+      <div class="chart-card">
+        <p class="chart-label">개봉 연대별 실제 Like 비율</p>
+        <p class="chart-sub">1920년대 ~ 2010년대 (고전·최신작 간 Like 비율 차이)</p>
+        ${decadeChartCompact()}
+      </div>
+    </div>
+    <div class="chart-strip">
+      <b>탐색 대상 영화 정보 8항목</b>
+      <span>장르 · 개봉 연대 · 상영 시간 · 제작 국가 · 언어 · 제작사 · 배우 · 감독 — “영화 속성으로 개인 취향을 예측할 수 있을까?”</span>
     </div>`;
 
   // 04 First Discovery ①: A vs B
   slides[3].body = `<div class="chart-stage">${groupBars()}</div>
     ${caption('설명용 가상 사례 · 공포영화 Like 비율만 보면 A(80%)가 높지만, 평소 평가 성향(A 90% vs B 30%)을 빼면 B(+30%p)가 공포영화를 상대적으로 더 선호합니다.')}`;
 
-  // 05 First Discovery ②: Correlation + Overlap
+  // 05 First Discovery ②: Correlation r ≈ 0.9 & Why Naive Bayes Cannot Use Content Clues
   slides[4].body = `<div class="two-chart">
       <div class="chart-card">
         <p class="chart-label">평소 성향 vs 공포영화 Like 비율</p>
@@ -604,47 +851,53 @@ function populateCharts() {
         ${horrorChart()}
       </div>
       <div class="chart-card">
-        <p class="chart-label">평소 성향 보정 후 Like·Dislike 분포</p>
-        <p class="chart-sub">초기 20만 평균 차이 0.000　/　전체 공포 재집계 0.0077</p>
-        ${overlapHist()}
+        <p class="chart-label">영화 속성 8항목과 평소 성향의 상관계수 (r)</p>
+        <p class="chart-sub">주요 영화 속성 5개가 평소 Like 비율과 r = 0.88~0.96으로 강한 중복</p>
+        ${contentCorrChart()}
       </div>
     </div>
-    ${caption(`원자료 전체 재집계(사용자 ${D.horror.user_n.toLocaleString()}명 · Like ${D.horror.gap_n[0].toLocaleString()}건 / Dislike ${D.horror.gap_n[1].toLocaleString()}건) · 두 집단 분포가 거의 완전히 겹칩니다.`)}`;
+    <div class="chart-strip">
+      <b>나이브 베이즈 조건부 독립 위배</b>
+      <span>평소 성향과 r ≈ 0.9로 함께 움직이는 콘텐츠 단서를 같이 넣으면 같은 정보를 중복 반영하게 되어 그대로 사용할 수 없었습니다.</span>
+    </div>`;
 
-  // 06 First Discovery ③: All 8 Movie Attributes vs Rating Clues
-  slides[5].body = `<div class="grid-2" style="align-items:start">
-      <div>
-        <p class="chart-label" style="margin-bottom:8px">단서별 Like–Dislike 평균 차이 (gap)</p>
-        ${contentGapChart()}
+  // 06 First Discovery ③: Fig U8 4-Panel Separation
+  const cs = D.clue_sep;
+  slides[5].body = `<div class="four-chart">
+      <div class="chart-card">
+        <p class="chart-label">① 영화 Like 비율 (평점 단서 · 분리됨)</p>
+        ${dualHistPanel(cs.movie_ratio, [[0, '0.0'], [0.5, '0.5'], [1, '1.0']], '영화별 전체 Like 비율')}
       </div>
-      <div>
-        <p class="chart-label" style="margin-bottom:12px">영화 정보 8개 항목 검토 결과</p>
-        <table class="matrix compact">
-          <thead>
-            <tr>
-              <th>영화 속성</th>
-              <th class="num-col">커버리지</th>
-              <th class="num-col">평소 성향 r</th>
-              <th class="num-col">보정 gap</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>장르</td><td class="num-col">98%</td><td class="num-col">0.955</td><td class="num-col">0.000</td></tr>
-            <tr><td>상영 시간</td><td class="num-col">98%</td><td class="num-col">0.916</td><td class="num-col">0.000</td></tr>
-            <tr><td>언어</td><td class="num-col">94%</td><td class="num-col">0.957</td><td class="num-col">0.000</td></tr>
-            <tr><td>제작 국가</td><td class="num-col">90%</td><td class="num-col">0.937</td><td class="num-col">0.000</td></tr>
-            <tr><td>개봉 연대</td><td class="num-col">88%</td><td class="num-col">0.884</td><td class="num-col">−0.001</td></tr>
-            <tr><td>제작사</td><td class="num-col">31%</td><td class="num-col">0.753</td><td class="num-col">0.000</td></tr>
-            <tr><td>배우 (주연 3명)</td><td class="num-col">3%</td><td class="num-col">0.637</td><td class="num-col">0.000</td></tr>
-            <tr><td>감독</td><td class="num-col">0.7%</td><td class="num-col">0.655</td><td class="num-col">0.000</td></tr>
-          </tbody>
-        </table>
-        <p class="caption" style="margin-top:14px">콘텐츠 정보 자체가 무의미하다는 결론은 아니나, 이번 방식에서는 유용한 추가 구분 신호를 얻지 못해 평점 기반 접근으로 전환했습니다.</p>
+      <div class="chart-card">
+        <p class="chart-label">② 사용자 Like 비율 (평점 단서 · 분리됨)</p>
+        ${dualHistPanel(cs.user_ratio, [[0, '0.0'], [0.5, '0.5'], [1, '1.0']], '사용자별 전체 Like 비율')}
+      </div>
+      <div class="chart-card">
+        <p class="chart-label">③ 사용자 장르 Like 비율 (평소 성향과 r ≈ 0.9 중복)</p>
+        ${dualHistPanel(cs.genre_ratio, [[0, '0.0'], [0.5, '0.5'], [1, '1.0']], '장르별 Like 비율 (보정 전)')}
+      </div>
+      <div class="chart-card">
+        <p class="chart-label">④ 장르 Like − 사용자 Like (보정 후 분리 소멸)</p>
+        ${dualHistPanel(cs.genre_diff, [[0, '−0.5'], [0.5, '0.0'], [1, '+0.5']], '평소 성향을 뺀 상대적 장르 선호')}
       </div>
     </div>`;
 
-  // 08 Similar Users A/B/C
-  slides[7].body = `<div class="grid-chart-side vcenter" style="margin-top:14px">
+  // 07 First Discovery ④: Fig T1 Gap + Fig U7 Extreme Ratios
+  slides[6].body = `<div class="two-chart">
+      <div class="chart-card">
+        <p class="chart-label">단서별 Like–Dislike 평균 차이 (gap)</p>
+        <p class="chart-sub">평점 단서(0.145 / 0.141) vs 보정된 영화 속성 8항목(모두 ≈ 0.000)</p>
+        ${contentGapChart()}
+      </div>
+      <div class="chart-card">
+        <p class="chart-label">소수 평가의 극단값 왜곡 (0% 또는 100%)</p>
+        <p class="chart-sub">평가 편수가 적으면 비율이 극단화 · 감독(0.7%)·배우(3%)는 사례 희소</p>
+        ${extremeRatioChart()}
+      </div>
+    </div>`;
+
+  // 09 Similar Users A/B/C
+  slides[8].body = `<div class="grid-chart-side vcenter" style="margin-top:14px">
       <div>${monoLineChart([
         { values: [4, 5, 3, 4, 4], lineClass: 'vline', pointClass: 'vpoint focus', label: 'A', labelDy: -14 },
         { values: [3, 4, 2, 3, 3], lineClass: 'vline-dashed', pointClass: 'vpoint', label: 'B' },
@@ -664,8 +917,22 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 09 Minimum Common Movies (>= 10)
-  slides[8].body = `<div class="grid-chart-side vcenter">
+  // 10 CF Feasibility: image1 Common Movies + image3 Remaining Peers
+  slides[9].body = `<div class="two-chart">
+      <div class="chart-card">
+        <p class="chart-label">문제지 사용자–평가자 간 공통 평가 영화 수</p>
+        <p class="chart-sub">평균 ${D.common_movies.mean}편 · 중앙값 ${D.common_movies.median}편 — 비교할 공통 기록이 충분함</p>
+        ${commonMoviesHist()}
+      </div>
+      <div class="chart-card">
+        <p class="chart-label">기준선별 남는 유사 사용자 수 (중앙값)</p>
+        <p class="chart-sub">r ≥ 0.7은 남는 인원이 1~4명으로 급감 → 고정 컷 대신 가중치 순 상위 25명</p>
+        ${remainingPeersChart()}
+      </div>
+    </div>`;
+
+  // 11 Minimum Common Movies (>= 10)
+  slides[10].body = `<div class="grid-chart-side vcenter">
       <div>
         <p class="chart-label" style="margin-bottom:8px">공통 영화 수 구간별 상관계수(r)와 판단 일치율</p>
         ${commonByRChart()}
@@ -684,8 +951,8 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 10 Correlation Threshold (r >= 0.25, exclude negative)
-  slides[9].body = `<div class="grid-chart-side vcenter">
+  // 12 Correlation Threshold (r >= 0.25)
+  slides[11].body = `<div class="grid-chart-side vcenter">
       <div>
         <p class="chart-label" style="margin-bottom:8px">상관계수(r)에 따른 판단 일치율 (공통 10편 이상)</p>
         ${rCurveChart()}
@@ -704,8 +971,8 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 11 Reliability Weighting (A3 + A4 integrated)
-  slides[10].body = `<div class="two-chart">
+  // 13 Reliability Weighting
+  slides[12].body = `<div class="two-chart">
       <div class="chart-card">
         <p class="chart-label">공통 영화 수 증가에 따른 판단 일치율</p>
         <p class="chart-sub">r ≥ 0.5: 3~5편 58.7% → 16~20편 61.1% → 41편+ 65.7%</p>
@@ -722,8 +989,8 @@ function populateCharts() {
       <div><span>r 0.6 · 공통 50편</span>${bar(60)}<b>0.60</b></div>
     </div>`;
 
-  // 12 Top 25 & Clue 01
-  slides[11].body = `<div class="chart-stage compact" style="height:430px">${bubbleChart()}</div>
+  // 14 Top 25 & Clue 01
+  slides[13].body = `<div class="chart-stage compact" style="height:430px">${bubbleChart()}</div>
     <div class="chart-strip">
       <b>단순 Like 60% → 가중 Like 80.8%</b>
       <span>가중 Like 합계 2.1 / 전체 가중치 2.6 · 첫 번째 단서 '취향'</span>
@@ -733,15 +1000,15 @@ function populateCharts() {
       <span>유사 사용자 25~50명 구간에서 정확도 약 66%로 큰 차이가 없어 계산 효율을 고려해 최대 25명 채택</span>
     </div>`;
 
-  // 13 Validation Design
-  slides[12].body = `<div class="chart-stage compact" style="height:460px">${maskMatrix()}</div>
+  // 15 Validation Design
+  slides[14].body = `<div class="chart-stage compact" style="height:460px">${maskMatrix()}</div>
     <div class="chart-strip">
       <b>01 기존 평점 선택</b><span>사용자 51~88편 평가</span>
       <b>02 평점 1편 가리기</b><span>단서 계산에서 제외</span>
       <b>03 예측과 비교</b><span>가린 실제 평점으로 채점</span>
     </div>`;
 
-  // 14 Popularity Sampling (Histograms + Exact Comparison Table)
+  // 16 Popularity Sampling
   const strataRows = (D.popularity.strata_table || []).map((r, i) => {
     const baseMean = D.popularity.strata_table[0].mean;
     const baseMed = D.popularity.strata_table[0].median;
@@ -759,7 +1026,7 @@ function populateCharts() {
     </tr>`;
   }).join('');
 
-  slides[13].body = `<div class="two-chart short">
+  slides[15].body = `<div class="two-chart short">
       <div class="chart-card">
         <p class="chart-label">무작위 추출 (1구간)</p>
         ${popHistShort('random')}
@@ -783,20 +1050,20 @@ function populateCharts() {
       <tbody>${strataRows}</tbody>
     </table>`;
 
-  // 15 Decile Calibration (Real 20,000 practice data!)
-  slides[14].body = `<p class="chart-sub" style="margin-bottom:10px">연습문제 20,000건(학습 70% / 검증 30%)에서 취향 단서를 10개 등급으로 나누었을 때 실제 Like 발생 비율</p>
+  // 17 Decile Calibration
+  slides[16].body = `<p class="chart-sub" style="margin-bottom:10px">연습문제 20,000건(학습 70% / 검증 30%)에서 취향 단서를 10개 등급으로 나누었을 때 실제 Like 발생 비율</p>
     <div class="chart-stage compact" style="height:450px">${decileCalibrationChart()}</div>
     <div class="chart-strip">
       <b>12.8% → 74.6% 단조 상승</b>
       <span>가중 Like 비율(예: 80.8%)을 그대로 확률로 쓰지 않고, 등급별 조건부 확률을 학습해 예측 확률로 변환</span>
     </div>`;
 
-  // 16 Naive Bayes
-  slides[15].body = `${bayesBlock()}
+  // 18 Naive Bayes
+  slides[17].body = `${bayesBlock()}
     ${caption('사전확률과 등급별 조건부 확률을 곱하고 정규화해 최종 Like 확률(80%)을 계산합니다. 이를 적용한 것이 첫 번째 알고리즘입니다.')}`;
 
-  // 17 Hyperparameters (2-up charts + exact tables integrated)
-  slides[16].body = `<div class="two-chart">
+  // 19 Hyperparameters
+  slides[18].body = `<div class="two-chart">
       <div class="chart-card">
         <p class="chart-label">연습문제 수별 정확도</p>
         <p class="chart-sub">선택 설정: 20,000개 (67.57%)</p>
@@ -821,8 +1088,8 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 20 Recall A vs B
-  slides[19].body = `<div class="grid-chart-side vcenter" style="margin-top:14px">
+  // 22 Recall A vs B
+  slides[21].body = `<div class="grid-chart-side vcenter" style="margin-top:14px">
       <div>${monoLineChart([
         { values: [4, 5, 3, 4, 4], lineClass: 'vline', pointClass: 'vpoint focus', label: 'A' },
         { values: [3, 4, 2, 3, 3], lineClass: 'vline-dashed', pointClass: 'vpoint', label: 'B' }
@@ -837,8 +1104,26 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 21 Algorithm 2: Strictness
-  slides[20].body = `<div class="grid-chart-side vcenter">
+  // 23 Real User Strictness Distribution (Fig U1 + Fig U2)
+  slides[22].body = `<div class="two-chart">
+      <div class="chart-card">
+        <p class="chart-label">전체 사용자별 Like 비율 분포</p>
+        <p class="chart-sub">0%부터 100%까지 폭넓게 분포 (중앙값 ${(D.user_like_hist.median * 100).toFixed(1)}%)</p>
+        ${userLikeHistChart()}
+      </div>
+      <div class="chart-card">
+        <p class="chart-label">평가 편수별 평균 Like 비율</p>
+        <p class="chart-sub">~30편 ${(D.user_count_like[0].rate * 100).toFixed(1)}% → 500편+ ${(D.user_count_like[D.user_count_like.length - 1].rate * 100).toFixed(1)}% (다작 평가자일수록 엄격)</p>
+        ${userCountLikeChart()}
+      </div>
+    </div>
+    <div class="chart-strip">
+      <b>뚜렷한 개인 평가 기준 차이</b>
+      <span>누가 평가하는지에 따라 4점 이상을 주는 기준이 크게 달라지므로 개인의 평가 엄격성을 별도 단서로 도입했습니다.</span>
+    </div>`;
+
+  // 24 Algorithm 2: Strictness
+  slides[23].body = `<div class="grid-chart-side vcenter">
       <div>${waffle()}</div>
       <div class="col-rule">
         <p class="label">평가 엄격성 정의</p>
@@ -852,8 +1137,8 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 22 Algorithm 3: Movie Reputation + Candidate Indicator Table
-  slides[21].body = `<div class="grid-chart-side vcenter">
+  // 25 Algorithm 3: Movie Reputation
+  slides[24].body = `<div class="grid-chart-side vcenter">
       <div>
         <p class="chart-label" style="margin-bottom:6px">전체 영화 평판 분포 (평가자 80명 이상, 2,689편)</p>
         ${reputationHistCompact()}
@@ -880,8 +1165,8 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 23 Clue Redundancy (Real chart from 알고리즘1과 3의 상관계수 시각화.png)
-  slides[22].body = `<div class="grid-chart-side vcenter">
+  // 26 Clue Redundancy
+  slides[25].body = `<div class="grid-chart-side vcenter">
       <div>
         <p class="chart-label" style="margin-bottom:6px">취향 단서(Clue 1)에 따른 평균 영화 평판 변화</p>
         ${clueReputationCorrChart()}
@@ -896,8 +1181,8 @@ function populateCharts() {
       </div>
     </div>`;
 
-  // 24 Four Algorithms & Multi-Clue Combination
-  slides[23].body = `<div class="grid-2" style="align-items:start;margin-top:8px">
+  // 27 Four Algorithms & Multi-Clue Combination
+  slides[26].body = `<div class="grid-2" style="align-items:start;margin-top:8px">
       <div>
         <p class="chart-label" style="margin-bottom:14px">네 가지 알고리즘 구성</p>
         <table class="matrix">
